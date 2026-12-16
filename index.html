@@ -328,6 +328,10 @@ a.anchor-pill[aria-current="true"] {background:var(--gold);color:var(--dark);bor
  .framework-tab {font-size:.65rem;padding:9px 10px;}
  .framework-grid.tabs-ready .framework-card {min-height:0;}
 }
+
+.explore-anchors {display:inline-flex;align-items:center;gap:12px;align-self:flex-start;color:var(--gold-light);text-decoration:none;text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;min-height:44px;border-bottom:1px solid rgba(201,168,76,.55);}
+.explore-anchors:hover {color:var(--cream);border-bottom-color:var(--gold-light);}
+@media(max-width:720px) {.explore-anchors {align-self:center;}}
 </style>
 </head>
 <body>
@@ -359,10 +363,7 @@ a.anchor-pill[aria-current="true"] {background:var(--gold);color:var(--dark);bor
       <p id="preview-note" role="status">Preview only — no email will be submitted from this local file.</p>
     </div>
     <div class="bottom-row">
-      <div class="anchor-navigation">
-        <span class="anchor-nav-label">Explore our four anchors</span>
-        <nav class="anchors" aria-label="Explore the Four Anchors"><a class="anchor-pill" href="#anchor-body">Body</a><a class="anchor-pill" href="#anchor-mind">Mind</a><a class="anchor-pill" href="#anchor-spirit">Spirit</a><a class="anchor-pill" href="#anchor-integration">Integration</a></nav>
-      </div>
+      <a class="explore-anchors" href="#framework">Explore our four anchors <span aria-hidden="true">→</span></a>
       <a href="https://www.instagram.com/fouranchorscollective" target="_blank" rel="noopener noreferrer" class="ig-link">@fouranchorscollective</a>
     </div>
   </div>
@@ -454,7 +455,7 @@ a.anchor-pill[aria-current="true"] {background:var(--gold);color:var(--dark);bor
   (function () {
     const framework = document.getElementById('framework');
     const cards = Array.from(framework.querySelectorAll('.framework-card'));
-    const links = Array.from(document.querySelectorAll('a.anchor-pill, a.framework-tab'));
+    const links = Array.from(framework.querySelectorAll('a.framework-tab'));
     function showAnchor(id) {
       const selected = cards.find(card => card.id === id) || cards[0];
       cards.forEach(card => { card.hidden = card !== selected; });
@@ -473,12 +474,8 @@ a.anchor-pill[aria-current="true"] {background:var(--gold);color:var(--dark);bor
     links.forEach(link => link.addEventListener('click', function (event) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const selected = showAnchor(this.hash.slice(1));
+      showAnchor(this.hash.slice(1));
       if (location.hash !== this.hash) history.pushState(null, '', this.hash);
-      if (this.classList.contains('anchor-pill')) {
-        selected.focus({preventScroll:true});
-        framework.scrollIntoView({block:'start'});
-      }
     }));
     window.addEventListener('popstate', restoreAnchor);
     window.addEventListener('hashchange', restoreAnchor);
