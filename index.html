@@ -312,6 +312,22 @@ a.anchor-pill:hover,a.anchor-pill:focus-visible {background:rgba(201,168,76,.18)
 .join-cta:hover {background:var(--gold-light);}
 @media(max-width:900px) and (min-width:721px) {.masthead nav {gap:12px;flex-wrap:wrap;justify-content:flex-end;}}
 @media(max-width:720px) {.framework-grid {grid-template-columns:1fr;gap:20px;margin-top:28px;} .framework-card {padding-top:17px;} .framework-card .anchor-theme{font-size:1.5rem;} .anchor-navigation .anchors {gap:7px;} a.anchor-pill{font-size:.66rem;padding:8px 11px;} }
+
+/* Show one anchor at a time; preserve every explanation without scripting. */
+.framework-tabs {display:flex;flex-wrap:wrap;gap:8px;margin-top:30px;}
+.framework-tab {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:1px solid #b8a57f;color:#654c22;text-decoration:none;letter-spacing:.12em;text-transform:uppercase;font-size:.73rem;}
+.framework-tab:hover,.framework-tab:focus-visible {background:#eee5d1;outline-color:#82651e;}
+.framework-tab[aria-current="true"] {background:var(--dark);border-color:var(--dark);color:var(--gold-light);}
+a.anchor-pill[aria-current="true"] {background:var(--gold);color:var(--dark);border-color:var(--gold);}
+.framework-grid.tabs-ready {display:block;margin-top:24px;}
+.framework-grid.tabs-ready .framework-card {max-width:780px;min-height:200px;padding:24px 0 8px;}
+.framework-grid.tabs-ready .framework-card:target {background:transparent;box-shadow:none;}
+.framework-card[hidden] {display:none!important;}
+@media(max-width:720px) {
+ .framework-tabs {gap:6px;margin-top:24px;}
+ .framework-tab {font-size:.65rem;padding:9px 10px;}
+ .framework-grid.tabs-ready .framework-card {min-height:0;}
+}
 </style>
 </head>
 <body>
@@ -355,6 +371,12 @@ a.anchor-pill:hover,a.anchor-pill:focus-visible {background:rgba(201,168,76,.18)
   <div class="inner">
     <h2 id="framework-heading">Our four anchors.</h2>
     <p class="framework-intro">Wellness is not one more thing to accomplish. Our four anchors work together to help you reconnect with yourself, make intentional choices, and bring what you discover into the life you already live.</p>
+    <nav class="framework-tabs" aria-label="Choose an anchor to explore">
+      <a href="#anchor-body" class="framework-tab">Body</a>
+      <a href="#anchor-mind" class="framework-tab">Mind</a>
+      <a href="#anchor-spirit" class="framework-tab">Spirit</a>
+      <a href="#anchor-integration" class="framework-tab">Integration</a>
+    </nav>
     <div class="framework-grid">
       <article class="framework-card" id="anchor-body" tabindex="-1">
         <h3>Body</h3><p class="anchor-theme">Returning to the body.</p>
@@ -427,6 +449,44 @@ a.anchor-pill:hover,a.anchor-pill:focus-visible {background:rgba(201,168,76,.18)
  </div>
 </footer>
 <script>
+
+  // Each anchor link opens its own panel; deep links and Back remain supported.
+  (function () {
+    const framework = document.getElementById('framework');
+    const cards = Array.from(framework.querySelectorAll('.framework-card'));
+    const links = Array.from(document.querySelectorAll('a.anchor-pill, a.framework-tab'));
+    function showAnchor(id) {
+      const selected = cards.find(card => card.id === id) || cards[0];
+      cards.forEach(card => { card.hidden = card !== selected; });
+      links.forEach(link => {
+        if (link.hash === '#' + selected.id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      return selected;
+    }
+    function restoreAnchor() {
+      const id = location.hash.slice(1);
+      if (cards.some(card => card.id === id)) showAnchor(id);
+    }
+    framework.querySelector('.framework-grid').classList.add('tabs-ready');
+    showAnchor(location.hash.slice(1));
+    links.forEach(link => link.addEventListener('click', function (event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selected = showAnchor(this.hash.slice(1));
+      if (location.hash !== this.hash) history.pushState(null, '', this.hash);
+      if (this.classList.contains('anchor-pill')) {
+        selected.focus({preventScroll:true});
+        framework.scrollIntoView({block:'start'});
+      }
+    }));
+    window.addEventListener('popstate', restoreAnchor);
+    window.addEventListener('hashchange', restoreAnchor);
+    if (cards.some(card => '#' + card.id === location.hash)) {
+      requestAnimationFrame(() => framework.scrollIntoView({block:'start',behavior:'instant'}));
+    }
+  }());
+
   // The downloaded review copy must not send a real subscription.
   if (location.protocol === 'file:') {
     document.querySelector('form[name="waitlist"]').addEventListener('submit', function(e) {
